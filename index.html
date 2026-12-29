@@ -65,7 +65,7 @@ async function ecranCarte() {
   if (!d.est_activee) return activation();
   // Le serveur décide : sans confirmation explicite, la carte reste désactivée.
   if (d.abonnement_ok !== true) return desactivee();
-  const cible = d.mode_carte === 'google_avis' ? web(d.lien_google_avis) : d.mode_carte === 'offres' ? web(d.lien_offres) : '';
+  const cible = d.plan !== 'pro' ? '' : d.mode_carte === 'google_avis' ? web(d.lien_google_avis) : d.mode_carte === 'offres' ? web(d.lien_offres) : '';
   if (cible) return location.replace(cible);
   profil(d);
 }
@@ -121,16 +121,16 @@ function profil(d) {
     ${bouton(d.telephone && 'tel:' + d.telephone.replace(/[^\d+]/g,''), 'Appeler')}
     ${bouton(wa && 'https://wa.me/' + wa, 'WhatsApp')}
     ${bouton(d.email && 'mailto:' + d.email, 'E-mail')}</div>
-  <form class="bloc"><h2 class="font-extrabold text-lg">Laisser mes coordonnées en retour</h2>
+  ${d.plan !== 'pro' ? '' : `<form class="bloc"><h2 class="font-extrabold text-lg">Laisser mes coordonnées en retour</h2>
     ${champ('nom','Nom','','text','required')}${champ('tel','Téléphone','','tel')}${champ('email','E-mail','','email')}
     <label>Message<textarea class="champ" name="note" maxlength="500"></textarea></label>
     <p class="text-xs text-slate-500">Vos coordonnées sont transmises à ${esc(d.nom_entreprise)} pour vous recontacter.</p>
-    <button class="btn" style="background:${c2};color:${texte(c2)}">Envoyer mes coordonnées</button></form>${piedClient}`;
+    <button class="btn" style="background:${c2};color:${texte(c2)}">Envoyer mes coordonnées</button></form>`}${piedClient}`;
   $('#vcf').onclick = () => {
     const v = s => String(s || '').replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,' ');
     telecharger('contact.vcf', ['BEGIN:VCARD','VERSION:3.0',`N:;${v(d.nom_complet)};;;`,`FN:${v(d.nom_complet)}`,`ORG:${v(d.nom_entreprise)}`,`TITLE:${v(d.poste)}`,`TEL;TYPE=CELL:${v(d.telephone)}`,`EMAIL:${v(d.email)}`,'END:VCARD'].join('\r\n'), 'text/vcard;charset=utf-8');
   };
-  soumettre($('form'), async (f, form) => {
+  if ($('form')) soumettre($('form'), async (f, form) => {
     if (!f.tel && !f.email) throw new Error('indiquez un téléphone ou un e-mail.');
     ok(await sb.rpc('laisser_contact', {p_code: code, p_nom: f.nom, p_tel: f.tel, p_email: f.email, p_note: f.note}));
     form.reset(); toast('Merci, vos coordonnées ont été envoyées.');
@@ -151,15 +151,17 @@ async function tableau() {
   const uid = session.user.id;
   const e = ok(await sb.from('entreprises').select('*').eq('owner_id', uid).limit(1))[0];
   const cartes = e ? ok(await sb.from('cartes').select('*').eq('entreprise_id', e.id).order('code_carte')) : [];
-  const prospects = e ? ok(await sb.from('prospects').select('*').eq('entreprise_id', e.id)) : [];
+  const pro = e?.plan === 'pro';
+  if (!pro && onglet === 'prospects') onglet = 'cartes';
+  const prospects = pro ? ok(await sb.from('prospects').select('*').eq('entreprise_id', e.id)) : [];
   const nomCarte = id => cartes.find(c => c.id === id)?.code_carte || '';
   const tab = (k,l) => `<button data-tab="${k}" class="btn ${onglet === k ? '' : 'alt'} !px-1 text-sm">${l}</button>`;
   let vue = '';
-  if (onglet === 'cartes') vue = cartes.map(c => `<details class="bloc mb-3"><summary class="font-semibold cursor-pointer">${esc(c.nom_complet || 'Carte sans nom')}<span class="block text-sm font-normal text-slate-500">${esc(c.code_carte)}, ${c.nb_scans || 0} scan(s)</span></summary>
-      <form data-id="${esc(c.id)}" class="space-y-3 pt-3"><label>La carte affiche<select class="champ" name="mode_carte">${[['profil','Mon profil'],['google_avis','La page d’avis Google'],['offres','Mes offres']].map(([v,l]) => `<option value="${v}" ${c.mode_carte === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      ${champ('nom_complet','Nom complet',c.nom_complet)}${champ('poste','Poste',c.poste)}${champ('telephone','Téléphone',c.telephone,'tel')}${champ('whatsapp','WhatsApp',c.whatsapp,'tel')}${champ('email','E-mail',c.email,'email')}${champ('lien_google_avis','Lien Google Avis',c.lien_google_avis,'url')}${champ('lien_offres','Lien Offres',c.lien_offres,'url')}
+  if (onglet === 'cartes') vue = cartes.map(c => `<details class="bloc mb-3"><summary class="font-semibold cursor-pointer">${esc(c.nom_complet || 'Carte sans nom')}<span class="block text-sm font-normal text-slate-500">${esc(c.code_carte)}${pro ? `, ${c.nb_scans || 0} scan(s)` : ''}</span></summary>
+      <form data-id="${esc(c.id)}" class="space-y-3 pt-3"><label>La carte affiche<select class="champ" name="mode_carte">${[['profil','Mon profil'],['google_avis','La page d’avis Google'],['offres','Mes offres']].slice(0, pro ? 3 : 1).map(([v,l]) => `<option value="${v}" ${c.mode_carte === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${pro ? '' : '<p class="text-sm text-slate-500">Avis Google et Offres : réservé à l’offre Pro.</p>'}
+      ${champ('nom_complet','Nom complet',c.nom_complet)}${champ('poste','Poste',c.poste)}${champ('telephone','Téléphone',c.telephone,'tel')}${champ('whatsapp','WhatsApp',c.whatsapp,'tel')}${champ('email','E-mail',c.email,'email')}${pro ? champ('lien_google_avis','Lien Google Avis',c.lien_google_avis,'url') + champ('lien_offres','Lien Offres',c.lien_offres,'url') : ''}
       <button class="btn">Enregistrer la carte</button><a class="block text-center underline text-sm" href="?c=${encodeURIComponent(c.code_carte)}">Voir la carte</a></form></details>`).join('') +
-    `<form id="ajout" class="bloc"><h2 class="font-extrabold">Ajouter une nouvelle carte</h2>${e ? '' : champ('nom','Nom de l’entreprise','','text','required')}${champ('code','Code carte (ex. DG-0001)','','text','required')}${champ('pin','Code d’activation','','text','required inputmode="numeric" maxlength="6"')}<button class="btn">Ajouter la carte</button></form>`;
+    (!pro && cartes.length ? '<p class="bloc">Offre Essentielle limitée à 1 carte. Passez à l\'offre Pro pour ajouter des collaborateurs.</p>' : `<form id="ajout" class="bloc"><h2 class="font-extrabold">Ajouter une nouvelle carte</h2>${e ? '' : champ('nom','Nom de l’entreprise','','text','required')}${champ('code','Code carte (ex. DG-0001)','','text','required')}${champ('pin','Code d’activation','','text','required inputmode="numeric" maxlength="6"')}<button class="btn">Ajouter la carte</button></form>`);
   if (onglet === 'entreprise') vue = e ? `<form id="ent" class="bloc">${champ('nom_entreprise','Nom de l’entreprise',e.nom_entreprise,'text','required')}
       ${champ('couleur_principale','Couleur principale',hex(e.couleur_principale,'#14213d'),'color')}${champ('couleur_bouton','Couleur des boutons',hex(e.couleur_bouton,'#e09f1f'),'color')}
       ${web(e.logo_url) ? `<img src="${esc(e.logo_url)}" alt="Logo actuel" class="h-20 object-contain">` : ''}
@@ -167,8 +169,10 @@ async function tableau() {
   if (onglet === 'prospects') vue = prospects.length ? `<button id="csv" class="btn mb-3">Exporter en CSV</button>` + prospects.map(p => `<div class="bloc mb-3 !space-y-1 break-words"><b>${esc(p.nom_prospect)}</b><p>${esc(p.telephone_prospect)}</p><p>${esc(p.email_prospect)}</p><p class="text-slate-600">${esc(p.note)}</p><p class="text-xs text-slate-500">Carte ${esc(nomCarte(p.carte_id))}</p></div>`).join('') : '<p class="bloc">Aucun prospect pour le moment. Partagez votre carte pour recevoir des contacts.</p>';
 
   app.innerHTML = `<header class="flex justify-between items-center gap-3 mb-4"><h1 class="text-2xl font-extrabold break-words">${esc(e?.nom_entreprise || 'Mon espace')}</h1><button id="out" class="underline text-sm shrink-0">Déconnexion</button></header>
+    ${e ? `<p class="mb-3"><span class="inline-block rounded-full px-3 py-1 text-sm font-semibold ${pro ? 'bg-[#14213d] text-white' : 'bg-slate-200 text-slate-700'}">${pro ? 'Formule Pro' : 'Formule Essentielle'}</span></p>` : ''}
     ${bandeauAbonnement(e)}
-    <nav class="grid grid-cols-3 gap-2 mb-4">${tab('cartes','Cartes')}${tab('entreprise','Entreprise')}${tab('prospects',`Prospects reçus (${prospects.length})`)}</nav>${vue}
+    <nav class="grid ${pro ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mb-4">${tab('cartes','Cartes')}${tab('entreprise','Entreprise')}${pro ? tab('prospects',`Prospects reçus (${prospects.length})`) : ''}</nav>
+    ${pro ? '' : '<p class="rounded-lg border border-dashed border-slate-300 px-3 py-2 mb-4 text-sm text-slate-600">Passez à l’offre Pro pour recevoir et exporter les coordonnées de vos prospects.</p>'}${vue}
     <button id="install" class="btn alt mt-6">Installer l’application</button>`;
 
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { onglet = b.dataset.tab; rafraichir(); });
