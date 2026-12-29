@@ -63,9 +63,26 @@ async function ecranCarte() {
   const d = ok(await sb.rpc('carte_publique', {p_code: code}));
   if (!d) { app.innerHTML = `<div class="bloc mt-16 text-center"><h1 class="text-2xl font-extrabold">Carte introuvable</h1><p>Vérifiez le lien ou contactez la personne qui vous a remis la carte.</p></div>${piedClient}`; return; }
   if (!d.est_activee) return activation();
+  // Le serveur décide : sans confirmation explicite, la carte reste désactivée.
+  if (d.abonnement_ok !== true) return desactivee();
   const cible = d.mode_carte === 'google_avis' ? web(d.lien_google_avis) : d.mode_carte === 'offres' ? web(d.lien_offres) : '';
   if (cible) return location.replace(cible);
   profil(d);
+}
+
+function desactivee() {
+  app.innerHTML = `<div class="bloc mt-16 text-center !p-6"><h1 class="text-2xl font-extrabold">Carte désactivée</h1>
+  <p>Cette carte est temporairement désactivée (abonnement expiré). Contactez l'administrateur pour la réactiver.</p>
+  <a class="btn" href="?admin=1">Accéder à l'espace client</a></div>`;
+}
+
+function bandeauAbonnement(e) {
+  if (!e) return '';
+  const fin = e.date_expiration ? new Date(e.date_expiration) : null;
+  const actif = e.statut_abonnement === 'actif' && fin !== null && !(fin < new Date());
+  const date = fin ? fin.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) : 'non définie';
+  return `<p class="rounded-lg border px-3 py-2 mb-4 text-sm ${actif ? 'bg-white border-slate-200 text-slate-600' : 'bg-amber-50 border-amber-300 text-amber-900'}">
+    Date d’expiration de l’abonnement : <b>${date}</b>${actif ? '' : '. Vos cartes sont désactivées, contactez l’administrateur.'}</p>`;
 }
 
 function activation() {
@@ -150,6 +167,7 @@ async function tableau() {
   if (onglet === 'prospects') vue = prospects.length ? `<button id="csv" class="btn mb-3">Exporter en CSV</button>` + prospects.map(p => `<div class="bloc mb-3 !space-y-1 break-words"><b>${esc(p.nom_prospect)}</b><p>${esc(p.telephone_prospect)}</p><p>${esc(p.email_prospect)}</p><p class="text-slate-600">${esc(p.note)}</p><p class="text-xs text-slate-500">Carte ${esc(nomCarte(p.carte_id))}</p></div>`).join('') : '<p class="bloc">Aucun prospect pour le moment. Partagez votre carte pour recevoir des contacts.</p>';
 
   app.innerHTML = `<header class="flex justify-between items-center gap-3 mb-4"><h1 class="text-2xl font-extrabold break-words">${esc(e?.nom_entreprise || 'Mon espace')}</h1><button id="out" class="underline text-sm shrink-0">Déconnexion</button></header>
+    ${bandeauAbonnement(e)}
     <nav class="grid grid-cols-3 gap-2 mb-4">${tab('cartes','Cartes')}${tab('entreprise','Entreprise')}${tab('prospects',`Prospects reçus (${prospects.length})`)}</nav>${vue}
     <button id="install" class="btn alt mt-6">Installer l’application</button>`;
 
