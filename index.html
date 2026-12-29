@@ -60,7 +60,14 @@ const piedClient = `<p class="text-center mt-8"><a class="underline text-sm text
 
 /* ---------- Carte publique ---------- */
 async function ecranCarte() {
-  const d = ok(await sb.rpc('carte_publique', {p_code: code}));
+  // Un seul scan compté par appareil et par tranche de 24 h
+  const cle = 'scan_vu_' + code;
+  let vu = 0;
+  try { vu = Number(localStorage.getItem(cle)) || 0; } catch {}
+  const compter = Date.now() - vu >= 864e5;
+  const d = ok(await sb.rpc('carte_publique', {p_code: code, p_compter: compter}));
+  // On ne mémorise que les scans réellement comptés (carte activée, abonnement valide)
+  if (compter && d?.abonnement_ok) try { localStorage.setItem(cle, Date.now()); } catch {}
   if (!d) { app.innerHTML = `<div class="bloc mt-16 text-center"><h1 class="text-2xl font-extrabold">Carte introuvable</h1><p>Vérifiez le lien ou contactez la personne qui vous a remis la carte.</p></div>${piedClient}`; return; }
   if (!d.est_activee) return activation();
   // Le serveur décide : sans confirmation explicite, la carte reste désactivée.
