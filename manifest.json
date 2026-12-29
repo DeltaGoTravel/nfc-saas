@@ -1,2 +1,42 @@
-{"name":"Espace client cartes NFC","short_name":"Cartes NFC","lang":"fr","start_url":"./index.html?admin=1","scope":"./","display":"standalone","background_color":"#f1f5f9","theme_color":"#14213d",
-"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "ProKarta",
+  "short_name": "ProKarta",
+  "lang": "fr",
+  "start_url": "./index.html?admin=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%230f172a%22/%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20stroke%3D%22%23fff%22%20d%3D%22M108%20346V166h50a50%2050%200%200%201%200%20100h-50%22/%3E%3Cpath%20stroke%3D%22%23f59e0b%22%20d%3D%22M250%20166v180M332%20166l-78%2092%2080%2088%22/%3E%3Cg%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%2216%22%3E%3Cpath%20d%3D%22M353%20227a44%2044%200%200%201%200%2058%22/%3E%3Cpath%20d%3D%22M385%20205a80%2080%200%200%201%200%20102%22%20opacity%3D%22.65%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
