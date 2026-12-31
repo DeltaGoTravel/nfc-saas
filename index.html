@@ -22,13 +22,16 @@ body{font-family:Figtree,system-ui,sans-serif}
 .alt{@apply bg-white text-slate-900 border border-slate-300}
 .bloc{@apply bg-white rounded-2xl border border-slate-200 p-4 space-y-3}
 label{@apply block text-sm font-semibold text-slate-700}
+.sombre .btn.alt,.sombre .champ,.sombre nav a>span{@apply bg-[#1e293b] text-white border-[#334155]}
+.sombre .bloc{@apply bg-transparent border-[#334155]}
+.sombre label,.sombre .text-slate-500,.sombre .text-slate-600{@apply text-slate-300}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
 <main id="app" class="max-w-md mx-auto p-4 pb-24">Chargement…</main>
 <div id="toast" role="status" class="hidden fixed inset-x-4 bottom-6 max-w-md mx-auto rounded-xl p-4 text-white text-center shadow-lg z-20"></div>
 <dialog id="confid" aria-labelledby="confid-titre" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-5 text-slate-900 backdrop:bg-black/50">
-  <h2 id="confid-titre" class="font-extrabold text-lg mb-2">Confidentialité &amp; Sécurité</h2>
+  <h2 id="confid-titre" class="font-extrabold text-lg mb-2">${tr("Confidentialité & Sécurité")}</h2>
   <p class="mb-4">Les données sont hébergées sur serveurs cloud chiffrés et strictement réservées à chaque compte client. Vous disposez d'un droit d'accès, de rectification, d'export et de suppression de vos données sur simple demande à <a class="underline break-all" href="mailto:contact@prokarta.com">contact@prokarta.com</a>.</p>
   <form method="dialog"><button class="btn">Fermer</button></form>
 </dialog>
@@ -47,6 +50,37 @@ const hex = (c,d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
 const texte = c => { const n = parseInt(c.slice(1),16); return (n>>16)*.299 + (n>>8&255)*.587 + (n&255)*.114 > 150 ? '#111827' : '#ffffff'; };
 let timer, installEvt, onglet = 'cartes';
 
+/* ---------- Langues ---------- */
+const I18N = Object.fromEntries([["Carte introuvable", "Card not found", "البطاقة غير موجودة"], ["Vérifiez le lien ou contactez la personne qui vous a remis la carte.", "Check the link or contact the person who gave you the card.", "تحقق من الرابط أو تواصل مع من سلّمك البطاقة."], ["Carte désactivée", "Card disabled", "البطاقة معطلة"], ["Cette carte est temporairement désactivée (abonnement expiré). Contactez l'administrateur pour la réactiver.", "This card is temporarily disabled (subscription expired). Contact the administrator to reactivate it.", "هذه البطاقة معطلة مؤقتًا (انتهى الاشتراك). تواصل مع المسؤول لإعادة تفعيلها."], ["Accéder à l'espace client", "Go to client area", "الدخول إلى فضاء العميل"], ["Activez votre carte", "Activate your card", "فعّل بطاقتك"], ["Code d’activation (6 chiffres)", "Activation code (6 digits)", "رمز التفعيل (6 أرقام)"], ["Nom de l’entreprise", "Company name", "اسم الشركة"], ["E-mail", "Email", "البريد الإلكتروني"], ["Mot de passe (8 caractères minimum)", "Password (8 characters minimum)", "كلمة المرور (8 أحرف على الأقل)"], ["Mot de passe", "Password", "كلمة المرور"], ["Activer ma carte", "Activate my card", "تفعيل بطاقتي"], ["Confirmez votre e-mail avec le lien reçu, puis revenez valider ce formulaire.", "Confirm your email using the link received, then submit this form again.", "أكّد بريدك عبر الرابط المرسل، ثم عد لإرسال هذا النموذج."], ["Carte activée ! Complétez maintenant votre profil.", "Card activated! Now complete your profile.", "تم تفعيل البطاقة! أكمل ملفك الآن."], ["Enregistrer dans mes contacts", "Save to my contacts", "حفظ في جهات الاتصال"], ["Appeler", "Call", "اتصال"], ["Laisser mes coordonnées en retour", "Share my details", "اترك بياناتك"], ["Nom", "Name", "الاسم"], ["Téléphone", "Phone", "الهاتف"], ["Message", "Message", "الرسالة"], ["Note", "Note", "ملاحظة"], ["Envoyer mes coordonnées", "Send my details", "إرسال بياناتي"], ["Vos coordonnées sont transmises uniquement au titulaire de cette carte.", "Your details are sent only to the holder of this card.", "تُرسل بياناتك إلى صاحب هذه البطاقة فقط."], ["indiquez un téléphone ou un e-mail.", "enter a phone number or an email.", "أدخل رقم هاتف أو بريدًا إلكترونيًا."], ["Merci, vos coordonnées ont été envoyées.", "Thank you, your details have been sent.", "شكرًا، تم إرسال بياناتك."], ["Bonjour, voici mes coordonnées :", "Hello, here are my details:", "مرحبًا، إليك بياناتي:"], ["Carte de visite", "Business card", "بطاقة العمل"], ["Site web", "Website", "الموقع"], ["Rendez-vous", "Book a meeting", "حجز موعد"], ["Adresse", "Address", "العنوان"], ["LinkedIn", "LinkedIn", "لينكدإن"], ["Instagram", "Instagram", "إنستغرام"], ["QR Code indisponible : vérifiez votre connexion.", "QR code unavailable: check your connection.", "رمز QR غير متاح: تحقق من الاتصال."], ["QR Code de la carte", "Card QR code", "رمز QR للبطاقة"], ["QR Code", "QR Code", "رمز QR"], ["Télécharger en PNG", "Download PNG", "تنزيل PNG"], ["image illisible, essayez un JPEG ou un PNG.", "unreadable image, try a JPEG or PNG.", "تعذرت قراءة الصورة، جرّب JPEG أو PNG."], ["compression impossible.", "compression failed.", "تعذر ضغط الصورة."], ["Voir ma carte de visite", "View my business card", "عرض بطاقة عملي"], ["Signature e-mail", "Email signature", "توقيع البريد"], ["Copier la signature", "Copy signature", "نسخ التوقيع"], ["Signature copiée ✓", "Signature copied ✓", "تم نسخ التوقيع ✓"], ["Copie impossible : sélectionnez la signature à la main.", "Copy failed: select the signature manually.", "تعذر النسخ: حدّد التوقيع يدويًا."], ["Confidentialité & Sécurité", "Privacy & Security", "الخصوصية والأمان"], ["Espace Client", "Client area", "فضاء العميل"], ["Se connecter", "Sign in", "تسجيل الدخول"], ["Nouveau client ? Approchez votre carte NFC de votre téléphone pour l’activer.", "New customer? Tap your NFC card on your phone to activate it.", "عميل جديد؟ قرّب بطاقة NFC من هاتفك لتفعيلها."], ["E-mail ou mot de passe incorrect.", "Incorrect email or password.", "البريد أو كلمة المرور غير صحيحة."], ["Erreur", "Error", "خطأ"], ["Chargement impossible", "Loading failed", "تعذر التحميل"], ["Date d’expiration de l’abonnement", "Subscription expiry date", "تاريخ انتهاء الاشتراك"], ["non définie", "not set", "غير محدد"], ["Vos cartes sont désactivées, contactez l’administrateur.", "Your cards are disabled, contact the administrator.", "بطاقاتك معطلة، تواصل مع المسؤول."], ["Mon espace", "My space", "فضائي"], ["Déconnexion", "Sign out", "تسجيل الخروج"], ["Formule Pro", "Pro plan", "الباقة الاحترافية"], ["Formule Essentielle", "Essential plan", "الباقة الأساسية"], ["Cartes", "Cards", "البطاقات"], ["Entreprise", "Company", "الشركة"], ["Prospects reçus", "Leads", "العملاء المحتملون"], ["Carte sans nom", "Unnamed card", "بطاقة بلا اسم"], ["scan(s)", "scan(s)", "عملية مسح"], ["clic(s) vCard", "vCard click(s)", "نقرة vCard"], ["La carte affiche", "The card shows", "البطاقة تعرض"], ["Mon profil", "My profile", "ملفي"], ["La page d’avis Google", "Google review page", "صفحة تقييمات Google"], ["Mes offres", "My offers", "عروضي"], ["Avis Google et Offres : réservé à l’offre Pro.", "Google reviews and Offers: Pro plan only.", "تقييمات Google والعروض: للباقة الاحترافية فقط."], ["Nom complet", "Full name", "الاسم الكامل"], ["Poste", "Job title", "المنصب"], ["WhatsApp", "WhatsApp", "واتساب"], ["Lien Google Avis", "Google review link", "رابط تقييم Google"], ["Lien Offres", "Offers link", "رابط العروض"], ["Photo", "Photo", "الصورة"], ["Thème sombre (Dark Mode)", "Dark theme (Dark Mode)", "المظهر الداكن"], ["Enregistrer la carte", "Save card", "حفظ البطاقة"], ["Voir la carte", "View card", "عرض البطاقة"], ["Offre Essentielle limitée à 1 carte. Passez à l'offre Pro pour ajouter des collaborateurs.", "The Essential plan is limited to 1 card. Upgrade to Pro to add team members.", "الباقة الأساسية محدودة ببطاقة واحدة. انتقل إلى الباقة الاحترافية لإضافة زملاء."], ["Ajouter une nouvelle carte", "Add a new card", "إضافة بطاقة جديدة"], ["Code carte (ex. PK-0001)", "Card code (e.g. PK-0001)", "رمز البطاقة (مثل PK-0001)"], ["Code d’activation", "Activation code", "رمز التفعيل"], ["Ajouter la carte", "Add card", "إضافة البطاقة"], ["Couleur principale", "Main colour", "اللون الرئيسي"], ["Couleur des boutons", "Button colour", "لون الأزرار"], ["Nouveau logo (2 Mo maximum)", "New logo (2 MB maximum)", "شعار جديد (2 ميغابايت كحد أقصى)"], ["Webhook CRM (Make, Zapier, HubSpot...)", "CRM webhook (Make, Zapier, HubSpot...)", "رابط Webhook لنظام CRM"], ["Enregistrer l’entreprise", "Save company", "حفظ الشركة"], ["Ajoutez d’abord une carte.", "Add a card first.", "أضف بطاقة أولًا."], ["Exporter en CSV", "Export CSV", "تصدير CSV"], ["Aucun prospect pour le moment. Partagez votre carte pour recevoir des contacts.", "No leads yet. Share your card to receive contacts.", "لا يوجد عملاء محتملون بعد. شارك بطاقتك لاستقبال جهات الاتصال."], ["Carte", "Card", "البطاقة"], ["Installer l’application", "Install the app", "تثبيت التطبيق"], ["iPhone : dans Safari, touchez Partager puis « Sur l’écran d’accueil ». Android : menu du navigateur puis « Installer l’application ».", "iPhone: in Safari, tap Share then “Add to Home Screen”. Android: browser menu then “Install app”.", "آيفون: في Safari اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». أندرويد: قائمة المتصفح ثم «تثبيت التطبيق»."], ["les liens doivent commencer par https://", "links must start with https://", "يجب أن تبدأ الروابط بـ https://"], ["ajoutez le lien correspondant au mode choisi.", "add the link for the selected mode.", "أضف الرابط الخاص بالوضع المختار."], ["modification refusée.", "change refused.", "تم رفض التعديل."], ["Carte enregistrée.", "Card saved.", "تم حفظ البطاقة."], ["Carte ajoutée à votre entreprise.", "Card added to your company.", "تمت إضافة البطاقة إلى شركتك."], ["le logo dépasse 2 Mo.", "the logo is over 2 MB.", "حجم الشعار يتجاوز 2 ميغابايت."], ["Entreprise enregistrée.", "Company saved.", "تم حفظ الشركة."], ["Fichier CSV téléchargé.", "CSV file downloaded.", "تم تنزيل ملف CSV."], ["Connectez-vous d’abord.", "Sign in first.", "سجّل الدخول أولًا."], ["Trop d’essais. Réessayez dans une heure.", "Too many attempts. Try again in an hour.", "محاولات كثيرة. أعد المحاولة بعد ساعة."], ["Code incorrect ou carte déjà activée.", "Wrong code or card already activated.", "رمز خاطئ أو البطاقة مفعّلة مسبقًا."], ["Cette carte est réservée à une autre entreprise.", "This card is reserved for another company.", "هذه البطاقة محجوزة لشركة أخرى."], ["Offre Essentielle limitée à 1 carte", "Essential plan limited to 1 card", "الباقة الأساسية محدودة ببطاقة واحدة"], ["Fermer", "Close", "إغلاق"], ["ProKarta — Espace client", "ProKarta — Client area", "ProKarta — فضاء العميل"]].map(([fr,...autres]) => [fr, autres]));
+const LANGUES = ['fr','en','ar'];
+let LANG = (navigator.language || '').slice(0,2), ecran;
+try { LANG = localStorage.getItem('langue') || LANG; } catch {}
+if (!LANGUES.includes(LANG)) LANG = 'fr';
+const tr = s => LANG === 'fr' ? s : I18N[s]?.[LANG === 'en' ? 0 : 1] ?? s;
+const selecteur = () => `<nav dir="ltr" class="flex justify-end gap-1 mb-2 text-xs text-slate-500">${LANGUES.map(l => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}" class="px-2 py-1 ${l === LANG ? 'font-extrabold underline' : ''}">${l.toUpperCase()}</button>`).join('·')}</nav>`;
+const site = '<a class="underline" href="https://prokarta.com" target="_blank" rel="noopener">prokarta.com</a>';
+const mail = '<a class="underline break-all" href="mailto:contact@prokarta.com">contact@prokarta.com</a>';
+const CONFID = {
+  fr: `Service ProKarta (${site}, contact : ${mail}). Les données sont hébergées de manière chiffrée dans l’Union européenne, conformément au RGPD, et réservées à chaque compte client. Le titulaire de la carte est le Responsable de traitement des prospects collectés ; ProKarta agit comme Sous-traitant technique. Vous disposez d’un droit d’accès, de rectification, d’export et de suppression de vos données sur simple demande à ${mail}.`,
+  en: `ProKarta service (${site}, contact: ${mail}). Data is hosted encrypted in the European Union, in compliance with the GDPR, and is restricted to each client account. The card holder is the data controller for the leads collected; ProKarta acts as technical processor. You may access, correct, export and delete your data on request to ${mail}.`,
+  ar: `خدمة ProKarta (${site}، للتواصل: ${mail}). تُستضاف البيانات مشفّرة داخل الاتحاد الأوروبي وفقًا للائحة العامة لحماية البيانات (GDPR)، ولا يطّلع عليها إلا حساب العميل المعني. صاحب البطاقة هو المسؤول عن معالجة بيانات العملاء المحتملين المجمّعة، وتعمل ProKarta كمعالِج تقني. يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو تصديرها أو حذفها عبر ${mail}.`
+};
+function appliquerLangue() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.title = tr("ProKarta — Espace client");
+  $('#confid-titre').textContent = tr("Confidentialité & Sécurité");
+  $('#confid p').innerHTML = CONFID[LANG];
+  document.querySelectorAll('dialog form button').forEach(b => b.textContent = tr("Fermer"));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  LANG = b.dataset.lang;
+  try { localStorage.setItem('langue', LANG); } catch {}
+  appliquerLangue(); ecran?.();
+});
+
 function toast(m, erreur) {
   const t = $('#toast'); t.textContent = m;
   t.classList.remove('hidden'); t.style.background = erreur ? '#b91c1c' : '#166534';
@@ -59,7 +93,7 @@ function soumettre(form, action) {
     e.preventDefault();
     const b = e.submitter || form.querySelector('button'); b.disabled = true;
     try { await action(Object.fromEntries(new FormData(form)), form); }
-    catch (err) { toast(err.message === 'Invalid login credentials' ? 'E-mail ou mot de passe incorrect.' : 'Erreur : ' + err.message, true); }
+    catch (err) { toast(err.message === 'Invalid login credentials' ? tr("E-mail ou mot de passe incorrect.") : tr("Erreur") + ' : ' + tr(err.message), true); }
     b.disabled = false;
   };
 }
@@ -68,8 +102,8 @@ function telecharger(nom, contenu, type) {
   a.href = URL.createObjectURL(new Blob([contenu], {type})); a.download = nom;
   document.body.append(a); a.click(); a.remove();
 }
-const piedConfid = `<footer class="text-center mt-8"><button type="button" class="underline text-xs text-slate-500" onclick="document.getElementById('confid').showModal()">Confidentialité &amp; Sécurité</button></footer>`;
-const piedClient = `<p class="text-center mt-8"><a class="underline text-sm text-slate-500" href="?admin=1">Espace Client</a></p>`;
+const piedConfid = () => `<footer class="text-center mt-8"><button type="button" class="underline text-xs text-slate-500" onclick="document.getElementById('confid').showModal()">${tr("Confidentialité & Sécurité")}</button></footer>`;
+const piedClient = () => `<p class="text-center mt-8"><a class="underline text-sm text-slate-500" href="?admin=1">${tr("Espace Client")}</a></p>`;
 
 /* ---------- Réseaux, QR, photo, signature ---------- */
 const RESEAUX = {
@@ -95,24 +129,24 @@ function modale(titre, ...contenu) {
   $('#modale').showModal();
 }
 function qrGrand(carte) {
-  if (!window.QRCode) return toast('QR Code indisponible : vérifiez votre connexion.', true);
+  if (!window.QRCode) return toast(tr("QR Code indisponible : vérifiez votre connexion."), true);
   const zone = document.createElement('div');
   zone.className = 'bg-white p-4 [&_canvas]:w-full [&_img]:w-full';
   new QRCode(zone, {text: lienCarte(carte), width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M});
-  modale('QR Code de la carte', zone);
+  modale(tr("QR Code de la carte"), zone);
 }
 // Recadrage carré centré, 400 px maximum, JPEG qualité 0.8
 async function compresser(fichier) {
   const img = new Image(), url = URL.createObjectURL(fichier);
   try { img.src = url; await img.decode(); }
-  catch { throw new Error('image illisible, essayez un JPEG ou un PNG.'); }
+  catch { throw new Error(tr("image illisible, essayez un JPEG ou un PNG.")); }
   finally { URL.revokeObjectURL(url); }
   const cote = Math.min(img.width, img.height), t = Math.min(400, cote), c = document.createElement('canvas');
   c.width = c.height = t;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, t, t);
   ctx.drawImage(img, (img.width - cote) / 2, (img.height - cote) / 2, cote, cote, 0, 0, t, t);
-  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('compression impossible.')), 'image/jpeg', .8));
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error(tr("compression impossible."))), 'image/jpeg', .8));
 }
 function signature(c, e) {
   const image = web(c.photo_url) || web(e.logo_url), tel = String(c.telephone || '').replace(/[^\d+]/g,'');
@@ -123,9 +157,9 @@ function signature(c, e) {
     <td style="line-height:1.5;border-left:3px solid ${hex(e.couleur_bouton,'#e09f1f')};padding-left:12px">
     <b style="font-size:15px">${esc(c.nom_complet)}</b><br>${c.poste ? esc(c.poste) + '<br>' : ''}<b>${esc(e.nom_entreprise)}</b><br>
     ${tel ? `<a href="tel:${tel}" style="color:#111827">${esc(c.telephone)}</a><br>` : ''}
-    <a href="${esc(lienCarte(c.code_carte))}" style="color:#0f172a">Voir ma carte de visite</a></td></tr></table>`;
+    <a href="${esc(lienCarte(c.code_carte))}" style="color:#0f172a">${tr("Voir ma carte de visite")}</a></td></tr></table>`;
   const copier = document.createElement('button');
-  copier.type = 'button'; copier.className = 'btn'; copier.textContent = 'Copier la signature';
+  copier.type = 'button'; copier.className = 'btn'; copier.textContent = tr("Copier la signature");
   copier.onclick = async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({
@@ -136,12 +170,12 @@ function signature(c, e) {
       const zone = document.createRange(); zone.selectNodeContents(apercu);
       getSelection().removeAllRanges(); getSelection().addRange(zone);
       const reussi = document.execCommand('copy'); getSelection().removeAllRanges();
-      if (!reussi) return toast('Copie impossible : sélectionnez la signature à la main.', true);
+      if (!reussi) return toast(tr("Copie impossible : sélectionnez la signature à la main."), true);
     }
     // Le message s'affiche dans la modale : le toast resterait masqué derrière elle
-    copier.textContent = 'Signature copiée ✓';
+    copier.textContent = tr("Signature copiée ✓");
   };
-  modale('Signature e-mail', apercu, copier);
+  modale(tr("Signature e-mail"), apercu, copier);
 }
 
 /* ---------- Carte publique ---------- */
@@ -154,7 +188,7 @@ async function ecranCarte() {
   const d = ok(await sb.rpc('carte_publique', {p_code: code, p_compter: compter}));
   // On ne mémorise que les scans réellement comptés (carte activée, abonnement valide)
   if (compter && d?.abonnement_ok) try { localStorage.setItem(cle, Date.now()); } catch {}
-  if (!d) { app.innerHTML = `<div class="bloc mt-16 text-center"><h1 class="text-2xl font-extrabold">Carte introuvable</h1><p>Vérifiez le lien ou contactez la personne qui vous a remis la carte.</p></div>${piedClient}`; return; }
+  if (!d) return introuvable();
   if (!d.est_activee) return activation();
   // Le serveur décide : sans confirmation explicite, la carte reste désactivée.
   if (d.abonnement_ok !== true) return desactivee();
@@ -163,39 +197,46 @@ async function ecranCarte() {
   profil(d);
 }
 
+function introuvable() {
+  ecran = introuvable;
+  app.innerHTML = `${selecteur()}<div class="bloc mt-16 text-center"><h1 class="text-2xl font-extrabold">${tr("Carte introuvable")}</h1><p>${tr("Vérifiez le lien ou contactez la personne qui vous a remis la carte.")}</p></div>${piedClient()}`;
+}
+
 function desactivee() {
-  app.innerHTML = `<div class="bloc mt-16 text-center !p-6"><h1 class="text-2xl font-extrabold">Carte désactivée</h1>
-  <p>Cette carte est temporairement désactivée (abonnement expiré). Contactez l'administrateur pour la réactiver.</p>
-  <a class="btn" href="?admin=1">Accéder à l'espace client</a></div>`;
+  ecran = desactivee;
+  app.innerHTML = `${selecteur()}<div class="bloc mt-16 text-center !p-6"><h1 class="text-2xl font-extrabold">${tr("Carte désactivée")}</h1>
+  <p>${tr("Cette carte est temporairement désactivée (abonnement expiré). Contactez l'administrateur pour la réactiver.")}</p>
+  <a class="btn" href="?admin=1">${tr("Accéder à l'espace client")}</a></div>`;
 }
 
 function bandeauAbonnement(e) {
   if (!e) return '';
   const fin = e.date_expiration ? new Date(e.date_expiration) : null;
   const actif = e.statut_abonnement === 'actif' && fin !== null && !(fin < new Date());
-  const date = fin ? fin.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) : 'non définie';
+  const date = fin ? fin.toLocaleDateString({fr:'fr-FR', en:'en-GB', ar:'ar-u-nu-latn'}[LANG], {day:'numeric', month:'long', year:'numeric'}) : tr("non définie");
   return `<p class="rounded-lg border px-3 py-2 mb-4 text-sm ${actif ? 'bg-white border-slate-200 text-slate-600' : 'bg-amber-50 border-amber-300 text-amber-900'}">
-    Date d’expiration de l’abonnement : <b>${date}</b>${actif ? '' : '. Vos cartes sont désactivées, contactez l’administrateur.'}</p>`;
+    ${tr("Date d’expiration de l’abonnement")} : <b>${date}</b>${actif ? '' : ". " + tr("Vos cartes sont désactivées, contactez l’administrateur.")}</p>`;
 }
 
 function activation() {
-  app.innerHTML = `<h1 class="text-2xl font-extrabold my-4">Activez votre carte ${esc(code)}</h1>
-  <form class="bloc">${champ('pin','Code d’activation (6 chiffres)','','text','required inputmode="numeric" pattern="\\d{6}" maxlength="6"')}
-  ${champ('nom','Nom de l’entreprise','','text','required')}
-  ${champ('email','E-mail','','email','required autocomplete="email"')}
-  ${champ('mdp','Mot de passe (8 caractères minimum)','','password','required minlength="8"')}
-  <button class="btn">Activer ma carte</button></form>${piedClient}`;
+  ecran = activation;
+  app.innerHTML = `${selecteur()}<h1 class="text-2xl font-extrabold my-4">${tr("Activez votre carte")} ${esc(code)}</h1>
+  <form class="bloc">${champ('pin',tr("Code d’activation (6 chiffres)"),'','text','required inputmode="numeric" pattern="\\d{6}" maxlength="6"')}
+  ${champ('nom',tr("Nom de l’entreprise"),'','text','required')}
+  ${champ('email',tr("E-mail"),'','email','required autocomplete="email"')}
+  ${champ('mdp',tr("Mot de passe (8 caractères minimum)"),'','password','required minlength="8"')}
+  <button class="btn">${tr("Activer ma carte")}</button></form>${piedClient()}`;
   soumettre($('form'), async f => {
     const ident = {email: f.email, password: f.mdp};
     let r = await sb.auth.signInWithPassword(ident);
     if (r.error) {
       r = await sb.auth.signUp({...ident, options: {emailRedirectTo: location.href}});
       ok(r);
-      if (!r.data.session) return toast('Confirmez votre e-mail avec le lien reçu, puis revenez valider ce formulaire.');
+      if (!r.data.session) return toast(tr("Confirmez votre e-mail avec le lien reçu, puis revenez valider ce formulaire."));
     }
     const msg = ok(await sb.rpc('activer_carte', {p_code: code, p_pin: f.pin, p_nom: f.nom}));
-    if (msg !== 'ok') throw new Error(msg);
-    toast('Carte activée ! Complétez maintenant votre profil.');
+    if (msg !== 'ok') throw new Error(tr(msg));
+    toast(tr("Carte activée ! Complétez maintenant votre profil."));
     history.replaceState(null, '', '?admin=1'); tableau();
   });
 }
@@ -207,23 +248,26 @@ function profil(d) {
   const bouton = (href,l,type) => href ? `<a class="btn alt" data-clic="${type}" href="${esc(href)}"${web(href) ? ' target="_blank" rel="noopener"' : ''}>${l}</a>` : '';
   const logo = web(d.logo_url), photo = web(d.photo_url), rs = d.reseaux_sociaux || {};
   const liens = Object.entries(RESEAUX).map(([k,[nom,trace]]) => [k, nom, trace, lienReseau(k, rs[k])]).filter(x => x[3]);
-  document.title = d.nom_complet || d.nom_entreprise || 'Carte de visite';
-  app.innerHTML = `<header class="relative overflow-hidden rounded-3xl p-6 aspect-[1.586] flex flex-col justify-between shadow-xl" style="background:${c1};color:${texte(c1)}">
-    <svg class="absolute right-20 top-6 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8q3 4 0 8M11 5q5 7 0 14M16 2q7 10 0 20"/></svg>
-    <button type="button" id="qr" aria-label="Afficher le QR Code" class="absolute right-4 top-4 rounded-xl bg-white p-2 text-slate-900"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.1M18 18h3v3M14 21h.1"/></svg></button>
+  document.title = d.nom_complet || d.nom_entreprise || tr("Carte de visite");
+  const sombre = d.reseaux_sociaux?.theme === 'dark';
+  document.body.className = `min-h-screen ${sombre ? 'bg-[#090d16] text-white' : 'bg-slate-100 text-slate-900'}`;
+  ecran = () => profil(d);
+  app.innerHTML = `<div class="${sombre ? 'sombre bg-[#111827] border border-[#1e293b] text-white rounded-3xl p-3' : ''}">${selecteur()}<header class="relative overflow-hidden rounded-3xl p-6 aspect-[1.586] flex flex-col justify-between shadow-xl" style="background:${c1};color:${texte(c1)}">
+    <svg class="absolute end-20 top-6 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8q3 4 0 8M11 5q5 7 0 14M16 2q7 10 0 20"/></svg>
+    <button type="button" id="qr" aria-label="Afficher le QR Code" class="absolute end-4 top-4 rounded-xl bg-white p-2 text-slate-900"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.1M18 18h3v3M14 21h.1"/></svg></button>
     ${photo ? `<div class="relative self-start"><img src="${esc(photo)}" alt="Photo" class="h-20 w-20 rounded-full object-cover bg-white">${logo ? `<img src="${esc(logo)}" alt="Logo" class="w-7 h-7 rounded-full object-contain bg-white ring-2 ring-white shadow-md absolute -bottom-0.5 -right-0.5">` : ''}</div>`
       : logo ? `<img src="${esc(logo)}" alt="Logo" class="h-16 w-16 rounded-xl bg-white object-contain p-1">` : '<span></span>'}
     <div><h1 class="text-2xl font-extrabold break-words">${esc(d.nom_complet)}</h1><p>${esc(d.poste)}</p><p class="font-semibold">${esc(d.nom_entreprise)}</p></div></header>
-  <div class="space-y-2 my-4"><button id="vcf" class="btn" style="background:${c2};color:${texte(c2)}">Enregistrer dans mes contacts</button>
-    ${bouton(d.telephone && 'tel:' + d.telephone.replace(/[^\d+]/g,''), 'Appeler', 'appel')}
+  <div class="space-y-2 my-4"><button id="vcf" class="btn" style="background:${c2};color:${texte(c2)}">${tr("Enregistrer dans mes contacts")}</button>
+    ${bouton(d.telephone && 'tel:' + d.telephone.replace(/[^\d+]/g,''), tr("Appeler"), "appel")}
     ${bouton(wa && 'https://wa.me/' + wa, 'WhatsApp', 'whatsapp')}
     ${bouton(d.email && 'mailto:' + d.email, 'E-mail', 'email')}</div>
-  ${liens.length ? `<nav class="flex justify-center flex-wrap gap-3 mb-4">${liens.map(([k,nom,trace,url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-clic="social" class="flex flex-col items-center w-16 text-xs text-slate-600"><span class="rounded-full bg-white border border-slate-300 p-3 text-slate-900"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trace}</svg></span>${nom}</a>`).join('')}</nav>` : ''}
-  ${d.plan !== 'pro' ? '' : `<form class="bloc"><h2 class="font-extrabold text-lg">Laisser mes coordonnées en retour</h2>
-    ${champ('nom','Nom','','text','required')}${champ('tel','Téléphone','','tel')}${champ('email','E-mail','','email')}
-    <label>Message<textarea class="champ" name="note" maxlength="500"></textarea></label>
-    <button class="btn" style="background:${c2};color:${texte(c2)}">Envoyer mes coordonnées</button>
-    <p class="text-xs text-slate-500 text-center">Vos coordonnées sont transmises uniquement au titulaire de cette carte.</p></form>`}${piedClient}`;
+  ${liens.length ? `<nav class="flex justify-center flex-wrap gap-3 mb-4">${liens.map(([k,nom,trace,url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" data-clic="social" class="flex flex-col items-center w-16 text-xs text-slate-600"><span class="rounded-full bg-white border border-slate-300 p-3 text-slate-900"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trace}</svg></span>${tr(nom)}</a>`).join('')}</nav>` : ''}
+  <form id="f" class="bloc"><div class="relative h-0 overflow-hidden"><input type="text" name="site_web_check" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0"></div><h2 class="font-extrabold text-lg">${tr("Laisser mes coordonnées en retour")}</h2>
+    ${champ('nom',tr("Nom"),'','text','required')}${champ('tel',tr("Téléphone"),'','tel')}${champ('email',tr("E-mail"),'','email')}
+    <label>${tr("Message")}<textarea class="champ" name="note" maxlength="500"></textarea></label>
+    <button class="btn" style="background:${c2};color:${texte(c2)}">${tr("Envoyer mes coordonnées")}</button>
+    <p class="text-xs text-slate-500 text-center">${tr("Vos coordonnées sont transmises uniquement au titulaire de cette carte.")}</p></form>${piedClient()}</div>`;
   $('#qr').onclick = () => qrGrand(code);
   app.querySelectorAll('[data-clic]').forEach(a => a.addEventListener('click', () => clic(a.dataset.clic)));
   $('#vcf').onclick = () => {
@@ -232,11 +276,12 @@ function profil(d) {
     telecharger('contact.vcf', ['BEGIN:VCARD','VERSION:3.0',`N:;${v(d.nom_complet)};;;`,`FN:${v(d.nom_complet)}`,`ORG:${v(d.nom_entreprise)}`,`TITLE:${v(d.poste)}`,`TEL;TYPE=CELL:${v(d.telephone)}`,`EMAIL:${v(d.email)}`,`URL;TYPE=ProKarta:${lienCarte(code)}`,
       ...liens.map(([k,nom,,url]) => k === 'adresse' ? `ADR;TYPE=WORK:;;${v(rs.adresse)};;;;` : `URL;TYPE=${nom.replace(/[ -]/g,'')}:${url.replace(/\s/g,'%20')}`),'END:VCARD'].join('\r\n'), 'text/vcard;charset=utf-8');
   };
-  if ($('form')) soumettre($('form'), async (f, form) => {
-    if (!f.tel && !f.email) throw new Error('indiquez un téléphone ou un e-mail.');
+  soumettre($('#f'), async (f, form) => {
+    if (f.site_web_check) return; // robot : envoi ignoré sans message
+    if (!f.tel && !f.email) throw new Error(tr("indiquez un téléphone ou un e-mail."));
     ok(await sb.rpc('laisser_contact', {p_code: code, p_nom: f.nom, p_tel: f.tel, p_email: f.email, p_note: f.note}));
-    form.reset(); toast('Merci, vos coordonnées ont été envoyées.');
-    const msg = ['Bonjour, voici mes coordonnées :', `Nom : ${f.nom}`, f.tel && `Téléphone : ${f.tel}`, f.email && `E-mail : ${f.email}`, f.note && `Note : ${f.note}`].filter(Boolean).join('\n');
+    form.reset(); toast(tr("Merci, vos coordonnées ont été envoyées."));
+    const msg = [tr("Bonjour, voici mes coordonnées :"), `${tr("Nom")} : ${f.nom}`, f.tel && `${tr("Téléphone")} : ${f.tel}`, f.email && `${tr("E-mail")} : ${f.email}`, f.note && `${tr("Note")} : ${f.note}`].filter(Boolean).join('\n');
     if (wa) {
       const url = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
       // Safari peut bloquer l'ouverture d'un onglet après l'envoi : on ouvre alors dans la même page
@@ -263,7 +308,7 @@ function numeroWa(tel, waCarte) {
 function actionsProspect(p, i, waCarte) {
   const tel = String(p.telephone_prospect || '').replace(/[^\d+]/g,''), wa = numeroWa(p.telephone_prospect, waCarte);
   const style = 'rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold';
-  return `<div class="flex flex-wrap gap-2 pt-2">${tel ? `<a class="${style}" href="tel:${tel}">Appeler</a>` : ''}${wa ? `<a class="${style}" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button type="button" class="${style}" data-vcf="${i}">.vcf</button></div>`;
+  return `<div class="flex flex-wrap gap-2 pt-2">${tel ? `<a class="${style}" href="tel:${tel}">${tr("Appeler")}</a>` : ''}${wa ? `<a class="${style}" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button type="button" class="${style}" data-vcf="${i}">.vcf</button></div>`;
 }
 function vcardProspect(p) {
   const v = s => String(s || '').replace(/([\\;,])/g,'\\$1').replace(/\r\n|\r|\n/g,'\\n');
@@ -273,7 +318,7 @@ function vcardProspect(p) {
 function afficherQr(bouton) {
   const zone = bouton.nextElementSibling;
   if (zone.childElementCount) return zone.replaceChildren();
-  if (!window.QRCode) return toast('QR Code indisponible : vérifiez votre connexion.', true);
+  if (!window.QRCode) return toast(tr("QR Code indisponible : vérifiez votre connexion."), true);
   const carte = bouton.dataset.qr, dessin = document.createElement('div');
   new QRCode(dessin, {text: `${location.origin}${location.pathname}?c=${encodeURIComponent(carte)}`, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M});
   // Marge blanche autour du code, nécessaire à une bonne lecture une fois imprimé
@@ -282,14 +327,15 @@ function afficherQr(bouton) {
   ctx.fillStyle = '#fff'; ctx.fillRect(0,0,576,576); ctx.drawImage(dessin.querySelector('canvas'), 32, 32);
   image.className = 'w-56 max-w-full mx-auto my-2';
   const dl = document.createElement('button');
-  dl.type = 'button'; dl.className = 'btn alt'; dl.textContent = 'Télécharger en PNG';
+  dl.type = 'button'; dl.className = 'btn alt'; dl.textContent = tr("Télécharger en PNG");
   dl.onclick = () => image.toBlob(b => telecharger(`qr-${carte}.png`, b, 'image/png'));
   zone.append(image, dl);
 }
 function connexion() {
-  app.innerHTML = `<h1 class="text-3xl font-extrabold mt-12 mb-4">Espace Client</h1><form class="bloc">
-  ${champ('email','E-mail','','email','required autocomplete="email"')}${champ('password','Mot de passe','','password','required autocomplete="current-password"')}
-  <button class="btn">Se connecter</button></form><p class="text-sm text-slate-500 mt-4">Nouveau client ? Approchez votre carte NFC de votre téléphone pour l’activer.</p>${piedConfid}`;
+  ecran = connexion;
+  app.innerHTML = `${selecteur()}<h1 class="text-3xl font-extrabold mt-12 mb-4">${tr("Espace Client")}</h1><form class="bloc">
+  ${champ('email',tr("E-mail"),'','email','required autocomplete="email"')}${champ('password',tr("Mot de passe"),'','password','required autocomplete="current-password"')}
+  <button class="btn">${tr("Se connecter")}</button></form><p class="text-sm text-slate-500 mt-4">${tr("Nouveau client ? Approchez votre carte NFC de votre téléphone pour l’activer.")}</p>${piedConfid()}`;
   soumettre($('form'), async f => { ok(await sb.auth.signInWithPassword(f)); tableau(); });
 }
 
@@ -300,8 +346,7 @@ async function tableau() {
   const e = ok(await sb.from('entreprises').select('*').eq('owner_id', uid).limit(1))[0];
   const cartes = e ? ok(await sb.from('cartes').select('*').eq('entreprise_id', e.id).order('code_carte')) : [];
   const pro = e?.plan === 'pro';
-  if (!pro && onglet === 'prospects') onglet = 'cartes';
-  const prospects = pro ? ok(await sb.from('prospects').select('*').eq('entreprise_id', e.id)) : [];
+  const prospects = e ? ok(await sb.from('prospects').select('*').eq('entreprise_id', e.id)) : [];
   const clics = {};
   if (pro) await Promise.all(cartes.map(async c => {
     const r = await sb.from('evenements').select('*', {count: 'exact', head: true}).eq('carte_id', c.id).eq('type_evenement', 'vcard');
@@ -310,29 +355,31 @@ async function tableau() {
   const nomCarte = id => cartes.find(c => c.id === id)?.code_carte || '';
   const tab = (k,l) => `<button data-tab="${k}" class="btn ${onglet === k ? '' : 'alt'} !px-1 text-sm">${l}</button>`;
   let vue = '';
-  if (onglet === 'cartes') vue = cartes.map(c => `<details class="bloc mb-3"><summary class="font-semibold cursor-pointer">${esc(c.nom_complet || 'Carte sans nom')}<span class="block text-sm font-normal text-slate-500">${esc(c.code_carte)}${pro ? `, ${c.nb_scans || 0} scan(s), ${clics[c.id]} clic(s) vCard` : ''}</span></summary>
-      <form data-id="${esc(c.id)}" class="space-y-3 pt-3"><label>La carte affiche<select class="champ" name="mode_carte">${[['profil','Mon profil'],['google_avis','La page d’avis Google'],['offres','Mes offres']].slice(0, pro ? 3 : 1).map(([v,l]) => `<option value="${v}" ${c.mode_carte === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${pro ? '' : '<p class="text-sm text-slate-500">Avis Google et Offres : réservé à l’offre Pro.</p>'}
-      ${champ('nom_complet','Nom complet',c.nom_complet)}${champ('poste','Poste',c.poste)}${champ('telephone','Téléphone',c.telephone,'tel')}${champ('whatsapp','WhatsApp',c.whatsapp,'tel')}${champ('email','E-mail',c.email,'email')}${pro ? champ('lien_google_avis','Lien Google Avis',c.lien_google_avis,'url') + champ('lien_offres','Lien Offres',c.lien_offres,'url') : ''}
-      <label>Photo<img alt="Aperçu de la photo" class="h-20 w-20 rounded-full object-cover my-2 ${web(c.photo_url) ? '' : 'hidden'}" src="${esc(web(c.photo_url))}"><input class="champ" type="file" name="photo" accept="image/*"></label>
-      ${Object.entries(RESEAUX).map(([k,[nom]]) => champ('rs_' + k, k === 'calendly' ? 'Calendly' : nom, c.reseaux_sociaux?.[k], 'text')).join('')}
-      <button class="btn">Enregistrer la carte</button><a class="block text-center underline text-sm" href="?c=${encodeURIComponent(c.code_carte)}">Voir la carte</a></form>${c.est_activee ? `<div class="pt-3 flex flex-wrap gap-2"><button type="button" class="btn alt !w-auto flex-1" data-qr="${esc(c.code_carte)}">QR Code</button><div class="order-last w-full"></div><button type="button" class="btn alt !w-auto flex-1" data-sig="${esc(c.id)}">Signature e-mail</button></div>` : ''}</details>`).join('') +
-    (!pro && cartes.length ? '<p class="bloc">Offre Essentielle limitée à 1 carte. Passez à l\'offre Pro pour ajouter des collaborateurs.</p>' : `<form id="ajout" class="bloc"><h2 class="font-extrabold">Ajouter une nouvelle carte</h2>${e ? '' : champ('nom','Nom de l’entreprise','','text','required')}${champ('code','Code carte (ex. PK-0001)','','text','required')}${champ('pin','Code d’activation','','text','required inputmode="numeric" maxlength="6"')}<button class="btn">Ajouter la carte</button></form>`);
-  if (onglet === 'entreprise') vue = e ? `<form id="ent" class="bloc">${champ('nom_entreprise','Nom de l’entreprise',e.nom_entreprise,'text','required')}
-      ${champ('couleur_principale','Couleur principale',hex(e.couleur_principale,'#14213d'),'color')}${champ('couleur_bouton','Couleur des boutons',hex(e.couleur_bouton,'#e09f1f'),'color')}
+  if (onglet === 'cartes') vue = cartes.map(c => `<details class="bloc mb-3"><summary class="font-semibold cursor-pointer">${esc(c.nom_complet || tr("Carte sans nom"))}<span class="block text-sm font-normal text-slate-500">${esc(c.code_carte)}${pro ? `, ${c.nb_scans || 0} ${tr("scan(s)")}, ${clics[c.id]} ${tr("clic(s) vCard")}` : ''}</span></summary>
+      <form data-id="${esc(c.id)}" class="space-y-3 pt-3"><label>${tr("La carte affiche")}<select class="champ" name="mode_carte">${[['profil','Mon profil'],['google_avis','La page d’avis Google'],['offres','Mes offres']].slice(0, pro ? 3 : 1).map(([v,l]) => `<option value="${v}" ${c.mode_carte === v ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></label>${pro ? '' : `<p class="text-sm text-slate-500">${tr("Avis Google et Offres : réservé à l’offre Pro.")}</p>`}
+      ${champ('nom_complet',tr("Nom complet"),c.nom_complet)}${champ('poste',tr("Poste"),c.poste)}${champ('telephone',tr("Téléphone"),c.telephone,'tel')}${champ('whatsapp',tr("WhatsApp"),c.whatsapp,'tel')}${champ('email',tr("E-mail"),c.email,'email')}${pro ? champ('lien_google_avis',tr("Lien Google Avis"),c.lien_google_avis,'url') + champ('lien_offres',tr("Lien Offres"),c.lien_offres,'url') : ''}
+      <label>${tr("Photo")}<img alt="${tr("Photo")}" class="h-20 w-20 rounded-full object-cover my-2 ${web(c.photo_url) ? '' : 'hidden'}" src="${esc(web(c.photo_url))}"><input class="champ" type="file" name="photo" accept="image/*"></label>
+      ${Object.entries(RESEAUX).map(([k,[nom]]) => champ('rs_' + k, k === 'calendly' ? 'Calendly' : tr(nom), c.reseaux_sociaux?.[k], 'text')).join('')}
+      <label class="!flex items-center gap-2"><input type="checkbox" class="h-5 w-5" name="rs_theme" value="dark" ${c.reseaux_sociaux?.theme === 'dark' ? 'checked' : ''}>${tr("Thème sombre (Dark Mode)")}</label>
+      <button class="btn">${tr("Enregistrer la carte")}</button><a class="block text-center underline text-sm" href="?c=${encodeURIComponent(c.code_carte)}">${tr("Voir la carte")}</a></form>${c.est_activee ? `<div class="pt-3 flex flex-wrap gap-2"><button type="button" class="btn alt !w-auto flex-1" data-qr="${esc(c.code_carte)}">${tr("QR Code")}</button><div class="order-last w-full"></div><button type="button" class="btn alt !w-auto flex-1" data-sig="${esc(c.id)}">${tr("Signature e-mail")}</button></div>` : ''}</details>`).join('') +
+    (!pro && cartes.length ? `<p class="bloc">${tr("Offre Essentielle limitée à 1 carte. Passez à l'offre Pro pour ajouter des collaborateurs.")}</p>` : `<form id="ajout" class="bloc"><h2 class="font-extrabold">${tr("Ajouter une nouvelle carte")}</h2>${e ? '' : champ('nom',tr("Nom de l’entreprise"),'','text','required')}${champ('code',tr("Code carte (ex. PK-0001)"),'','text','required')}${champ('pin',tr("Code d’activation"),'','text','required inputmode="numeric" maxlength="6"')}<button class="btn">${tr("Ajouter la carte")}</button></form>`);
+  if (onglet === 'entreprise') vue = e ? `<form id="ent" class="bloc">${champ('nom_entreprise',tr("Nom de l’entreprise"),e.nom_entreprise,'text','required')}
+      ${champ('couleur_principale',tr("Couleur principale"),hex(e.couleur_principale,'#14213d'),'color')}${champ('couleur_bouton',tr("Couleur des boutons"),hex(e.couleur_bouton,'#e09f1f'),'color')}
       ${web(e.logo_url) ? `<img src="${esc(e.logo_url)}" alt="Logo actuel" class="h-20 object-contain">` : ''}
-      <label>Nouveau logo (2 Mo maximum)<input class="champ" type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>${pro ? champ('webhook_url','Webhook CRM (Make, Zapier, HubSpot...)',e.webhook_url || '','text','placeholder="https://..."') : ''}<button class="btn">Enregistrer l’entreprise</button></form>` : '<p class="bloc">Ajoutez d’abord une carte.</p>';
-  if (onglet === 'prospects') vue = prospects.length ? `<button id="csv" class="btn mb-3">Exporter en CSV</button>` + prospects.map((p, i) => `<div class="bloc mb-3 !space-y-1 break-words"><b>${esc(p.nom_prospect)}</b><p>${esc(p.telephone_prospect)}</p><p>${esc(p.email_prospect)}</p><p class="text-slate-600">${esc(p.note)}</p><p class="text-xs text-slate-500">Carte ${esc(nomCarte(p.carte_id))}</p>${actionsProspect(p, i, cartes.find(c => c.id === p.carte_id)?.whatsapp)}</div>`).join('') : '<p class="bloc">Aucun prospect pour le moment. Partagez votre carte pour recevoir des contacts.</p>';
+      <label>${tr("Nouveau logo (2 Mo maximum)")}<input class="champ" type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>${pro ? champ('webhook_url',tr("Webhook CRM (Make, Zapier, HubSpot...)"),e.webhook_url || '','text','placeholder="https://..."') : ''}<button class="btn">${tr("Enregistrer l’entreprise")}</button></form>` : `<p class="bloc">${tr("Ajoutez d’abord une carte.")}</p>`;
+  if (onglet === 'prospects') vue = prospects.length ? `<button id="csv" class="btn mb-3">${tr("Exporter en CSV")}</button>` + prospects.map((p, i) => `<div class="bloc mb-3 !space-y-1 break-words"><b>${esc(p.nom_prospect)}</b><p><bdi dir="ltr">${esc(p.telephone_prospect)}</bdi></p><p>${esc(p.email_prospect)}</p><p class="text-slate-600">${esc(p.note)}</p><p class="text-xs text-slate-500">${tr("Carte")} ${esc(nomCarte(p.carte_id))}</p>${actionsProspect(p, i, cartes.find(c => c.id === p.carte_id)?.whatsapp)}</div>`).join('') : `<p class="bloc">${tr("Aucun prospect pour le moment. Partagez votre carte pour recevoir des contacts.")}</p>`;
 
-  app.innerHTML = `<header class="flex justify-between items-center gap-3 mb-4"><h1 class="text-2xl font-extrabold break-words">${esc(e?.nom_entreprise || 'Mon espace')}</h1><button id="out" class="underline text-sm shrink-0">Déconnexion</button></header>
-    ${e ? `<p class="mb-3"><span class="inline-block rounded-full px-3 py-1 text-sm font-semibold ${pro ? 'bg-[#14213d] text-white' : 'bg-slate-200 text-slate-700'}">${pro ? 'Formule Pro' : 'Formule Essentielle'}</span></p>` : ''}
+  ecran = rafraichir;
+  app.innerHTML = `${selecteur()}<header class="flex justify-between items-center gap-3 mb-4"><h1 class="text-2xl font-extrabold break-words">${esc(e?.nom_entreprise || tr("Mon espace"))}</h1><button id="out" class="underline text-sm shrink-0">${tr("Déconnexion")}</button></header>
+    ${e ? `<p class="mb-3"><span class="inline-block rounded-full px-3 py-1 text-sm font-semibold ${pro ? 'bg-[#14213d] text-white' : 'bg-slate-200 text-slate-700'}">${tr(pro ? "Formule Pro" : "Formule Essentielle")}</span></p>` : ''}
     ${bandeauAbonnement(e)}
-    <nav class="grid ${pro ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mb-4">${tab('cartes','Cartes')}${tab('entreprise','Entreprise')}${pro ? tab('prospects',`Prospects reçus (${prospects.length})`) : ''}</nav>
-    ${pro ? '' : '<p class="rounded-lg border border-dashed border-slate-300 px-3 py-2 mb-4 text-sm text-slate-600">Passez à l’offre Pro pour recevoir et exporter les coordonnées de vos prospects.</p>'}${vue}
-    <button id="install" class="btn alt mt-6">Installer l’application</button>${piedConfid}`;
+    <nav class="grid grid-cols-3 gap-2 mb-4">${tab("cartes",tr("Cartes"))}${tab("entreprise",tr("Entreprise"))}${tab('prospects',`${tr("Prospects reçus")} (${prospects.length})`)}</nav>
+    ${vue}
+    <button id="install" class="btn alt mt-6">${tr("Installer l’application")}</button>${piedConfid()}`;
 
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { onglet = b.dataset.tab; rafraichir(); });
   $('#out').onclick = async () => { await sb.auth.signOut(); connexion(); };
-  $('#install').onclick = () => installEvt ? installEvt.prompt() : toast('iPhone : dans Safari, touchez Partager puis « Sur l’écran d’accueil ». Android : menu du navigateur puis « Installer l’application ».');
+  $('#install').onclick = () => installEvt ? installEvt.prompt() : toast(tr("iPhone : dans Safari, touchez Partager puis « Sur l’écran d’accueil ». Android : menu du navigateur puis « Installer l’application »."));
   if (matchMedia('(display-mode: standalone)').matches) $('#install').remove();
 
   document.querySelectorAll('[data-sig]').forEach(b => b.onclick = () => signature(cartes.find(c => String(c.id) === b.dataset.sig), e));
@@ -345,48 +392,50 @@ async function tableau() {
     const c = cartes.find(x => String(x.id) === form.dataset.id);
     const reseaux = {...c.reseaux_sociaux};
     for (const k in RESEAUX) { reseaux[k] = (f['rs_' + k] || '').trim(); delete f['rs_' + k]; }
+    reseaux.theme = f.rs_theme === 'dark' ? 'dark' : 'light'; delete f.rs_theme;
     f.reseaux_sociaux = reseaux;
-    for (const k of ['lien_google_avis','lien_offres']) if (f[k] && !web(f[k])) throw new Error('les liens doivent commencer par https://');
-    if (f.mode_carte !== 'profil' && !f['lien_' + f.mode_carte]) throw new Error('ajoutez le lien correspondant au mode choisi.');
+    for (const k of ['lien_google_avis','lien_offres']) if (f[k] && !web(f[k])) throw new Error(tr("les liens doivent commencer par https://"));
+    if (f.mode_carte !== 'profil' && !f['lien_' + f.mode_carte]) throw new Error(tr("ajoutez le lien correspondant au mode choisi."));
     if (photo?.size) {
       const chemin = `${uid}/avatar-${c.id}-${Date.now()}.jpg`;
       ok(await sb.storage.from('logos').upload(chemin, await compresser(photo), {contentType: 'image/jpeg'}));
       f.photo_url = sb.storage.from('logos').getPublicUrl(chemin).data.publicUrl;
     }
     const r = ok(await sb.from('cartes').update(f).eq('id', form.dataset.id).select());
-    if (!r.length) throw new Error('modification refusée.');
-    toast('Carte enregistrée.'); rafraichir();
+    if (!r.length) throw new Error(tr("modification refusée."));
+    toast(tr("Carte enregistrée.")); rafraichir();
   }));
   if ($('#ajout')) soumettre($('#ajout'), async f => {
     const msg = ok(await sb.rpc('activer_carte', {p_code: f.code.trim(), p_pin: f.pin, p_nom: f.nom || ''}));
-    if (msg !== 'ok') throw new Error(msg);
-    toast('Carte ajoutée à votre entreprise.'); rafraichir();
+    if (msg !== 'ok') throw new Error(tr(msg));
+    toast(tr("Carte ajoutée à votre entreprise.")); rafraichir();
   });
   if ($('#ent')) soumettre($('#ent'), async ({logo, ...maj}) => {
     if (logo.size) {
-      if (logo.size > 2e6) throw new Error('le logo dépasse 2 Mo.');
+      if (logo.size > 2e6) throw new Error(tr("le logo dépasse 2 Mo."));
       const chemin = `${uid}/${Date.now()}.${logo.type.split('/')[1]}`;
       ok(await sb.storage.from('logos').upload(chemin, logo));
       maj.logo_url = sb.storage.from('logos').getPublicUrl(chemin).data.publicUrl;
     }
     if (pro) maj.webhook_url = maj.webhook_url.trim() || null;
     ok(await sb.from('entreprises').update(maj).eq('id', e.id));
-    toast('Entreprise enregistrée.'); rafraichir();
+    toast(tr("Entreprise enregistrée.")); rafraichir();
   });
   document.querySelectorAll('[data-qr]').forEach(b => b.onclick = () => afficherQr(b));
   document.querySelectorAll('[data-vcf]').forEach(b => b.onclick = () => vcardProspect(prospects[b.dataset.vcf]));
   if ($('#csv')) $('#csv').onclick = () => {
     const q = v => { let s = String(v ?? ''); if (/^[=@\t\r]|^[+-](?![\d\s().-]*$)/.test(s)) s = "'" + s; return `"${s.replace(/"/g,'""')}"`; };
-    const lignes = [['Carte','Nom','Téléphone','E-mail','Note'], ...prospects.map(p => [nomCarte(p.carte_id), p.nom_prospect, p.telephone_prospect, p.email_prospect, p.note])];
+    const lignes = [['Carte','Nom','Téléphone','E-mail','Note'].map(tr), ...prospects.map(p => [nomCarte(p.carte_id), p.nom_prospect, p.telephone_prospect, p.email_prospect, p.note])];
     telecharger('prospects.csv', '\ufeff' + lignes.map(l => l.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
-    toast('Fichier CSV téléchargé.');
+    toast(tr("Fichier CSV téléchargé."));
   };
 }
-const echec = e => toast('Chargement impossible : ' + e.message, true);
+const echec = e => toast(tr("Chargement impossible") + ' : ' + e.message, true);
 const rafraichir = () => tableau().catch(echec);
 
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+appliquerLangue();
 (code ? ecranCarte() : tableau()).catch(echec);
 </script>
 </body>
