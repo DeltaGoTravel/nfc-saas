@@ -22,9 +22,12 @@ body{font-family:Figtree,system-ui,sans-serif}
 .alt{@apply bg-white text-slate-900 border border-slate-300}
 .bloc{@apply bg-white rounded-2xl border border-slate-200 p-4 space-y-3}
 label{@apply block text-sm font-semibold text-slate-700}
-.sombre .btn.alt,.sombre .champ,.sombre nav a>span{@apply bg-[#1e293b] text-white border-[#334155]}
-.sombre .bloc{@apply bg-transparent border-[#334155]}
-.sombre label,.sombre .text-slate-500,.sombre .text-slate-600{@apply text-slate-300}
+.sombre .btn.alt,.sombre nav a>span{@apply bg-[#121216] hover:bg-[#1a1a20] text-zinc-100 border border-[#D4AF37]/35}
+.sombre .btn.or{@apply bg-gradient-to-r from-[#C59B27] via-[#E5C158] to-[#C59B27] text-black font-bold}
+.sombre .bloc{@apply bg-[#101014] border-[#D4AF37]/30}
+.sombre .champ{@apply bg-[#070709] border-[#D4AF37]/30 text-white placeholder-zinc-500}
+.sombre label{@apply text-zinc-300}
+.sombre .text-slate-500,.sombre .text-slate-600{@apply text-zinc-400}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
@@ -257,15 +260,15 @@ function profil(d) {
   const liens = Object.entries(RESEAUX).map(([k,[nom,trace]]) => [k, nom, trace, lienReseau(k, rs[k])]).filter(x => x[3]);
   document.title = d.nom_complet || d.nom_entreprise || tr("Carte de visite");
   const sombre = d.reseaux_sociaux?.theme === 'dark';
-  document.body.className = `min-h-screen ${sombre ? 'bg-[#090d16] text-white' : 'bg-slate-100 text-slate-900'}`;
+  document.body.className = `min-h-screen ${sombre ? 'bg-[#070709] text-zinc-100' : 'bg-slate-100 text-slate-900'}`;
   ecran = () => profil(d);
-  app.innerHTML = `<div class="${sombre ? 'sombre bg-[#111827] border border-[#1e293b] text-white rounded-3xl p-3' : ''}">${selecteur()}<header class="relative overflow-hidden rounded-3xl p-6 aspect-[1.586] flex flex-col justify-between shadow-xl" style="background:${c1};color:${texte(c1)}">
+  app.innerHTML = `<div class="${sombre ? 'sombre text-zinc-100' : ''}">${selecteur()}<header class="relative overflow-hidden rounded-3xl p-6 aspect-[1.586] flex flex-col justify-between ${sombre ? 'border border-[#D4AF37]/45 shadow-2xl text-white' : 'shadow-xl'}" style="${sombre ? 'background:linear-gradient(145deg, #16161b 0%, #0a0a0d 100%)' : `background:${c1};color:${texte(c1)}`}">
     <svg class="absolute end-20 top-6 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8q3 4 0 8M11 5q5 7 0 14M16 2q7 10 0 20"/></svg>
     <button type="button" id="qr" aria-label="Afficher le QR Code" class="absolute end-4 top-4 rounded-xl bg-white p-2 text-slate-900"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.1M18 18h3v3M14 21h.1"/></svg></button>
-    ${photo ? `<div class="relative self-start"><img src="${esc(photo)}" alt="Photo" class="h-20 w-20 rounded-full object-cover bg-white">${logo ? `<img src="${esc(logo)}" alt="Logo" class="w-7 h-7 rounded-full object-contain bg-white ring-2 ring-white shadow-md absolute -bottom-0.5 -right-0.5">` : ''}</div>`
+    ${photo ? `<div class="relative self-start"><img src="${esc(photo)}" alt="Photo" class="h-20 w-20 rounded-full object-cover bg-white ${sombre ? 'ring-2 ring-[#D4AF37]/60' : ''}">${logo ? `<img src="${esc(logo)}" alt="Logo" class="w-7 h-7 rounded-full object-contain bg-white ring-2 ring-white shadow-md absolute -bottom-0.5 -right-0.5">` : ''}</div>`
       : logo ? `<img src="${esc(logo)}" alt="Logo" class="h-16 w-16 rounded-xl bg-white object-contain p-1">` : '<span></span>'}
-    <div><h1 class="text-2xl font-extrabold break-words">${esc(d.nom_complet)}</h1><p>${esc(d.poste)}</p><p class="font-semibold">${esc(d.nom_entreprise)}</p></div></header>
-  <div class="space-y-2 my-4"><button id="vcf" class="btn" style="background:${c2};color:${texte(c2)}">${tr("Enregistrer dans mes contacts")}</button>
+    <div><h1 class="text-2xl font-extrabold break-words">${esc(d.nom_complet)}</h1><p class="${sombre ? 'text-[#E5C158]' : ''}">${esc(d.poste)}</p><p class="font-semibold">${esc(d.nom_entreprise)}</p></div></header>
+  <div class="space-y-2 my-4"><button id="vcf" class="btn ${sombre ? 'or' : ''}" style="${sombre ? '' : `background:${c2};color:${texte(c2)}`}">${tr("Enregistrer dans mes contacts")}</button>
     ${bouton(d.telephone && 'tel:' + d.telephone.replace(/[^\d+]/g,''), tr("Appeler"), "appel")}
     ${bouton(wa && 'https://wa.me/' + wa, 'WhatsApp', 'whatsapp')}
     ${bouton(d.email && 'mailto:' + d.email, 'E-mail', 'email')}</div>
@@ -273,7 +276,7 @@ function profil(d) {
   <form id="f" class="bloc"><div class="relative h-0 overflow-hidden"><input type="text" name="site_web_check" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0"></div><h2 class="font-extrabold text-lg">${tr("Laisser mes coordonnées en retour")}</h2>
     ${champ('nom',tr("Nom"),'','text','required')}${champ('tel',tr("Téléphone"),'','tel')}${champ('email',tr("E-mail"),'','email')}
     <label>${tr("Message")}<textarea class="champ" name="note" maxlength="500"></textarea></label>
-    <button class="btn" style="background:${c2};color:${texte(c2)}">${tr("Envoyer mes coordonnées")}</button>
+    <button class="btn ${sombre ? 'or' : ''}" style="${sombre ? '' : `background:${c2};color:${texte(c2)}`}">${tr("Envoyer mes coordonnées")}</button>
     <p class="text-xs text-slate-500 text-center">${tr("Vos coordonnées sont transmises uniquement au titulaire de cette carte.")}</p></form>${piedClient()}</div>`;
   $('#qr').onclick = () => qrGrand(code);
   app.querySelectorAll('[data-clic]').forEach(a => a.addEventListener('click', () => clic(a.dataset.clic)));
